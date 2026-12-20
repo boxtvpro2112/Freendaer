@@ -27,6 +27,7 @@ public sealed class ProviderSettingsService
         "FREENDAER");
 
     private string ConfigPath => Path.Combine(_root, "providers.json");
+    private string ActiveProviderPath => Path.Combine(_root, "active-provider.txt");
     private string KeyPath(string provider) => Path.Combine(_root, $"key-{provider.ToLowerInvariant()}.bin");
 
     public ProviderConfiguration? Load(string provider)
@@ -63,6 +64,23 @@ public sealed class ProviderSettingsService
             File.WriteAllBytes(KeyPath(provider), encryptedBytes);
             CryptographicOperations.ZeroMemory(clearBytes);
         }
+    }
+
+    public void SetActiveProvider(string provider)
+    {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(ActiveProviderPath, provider);
+    }
+
+    public string GetActiveProvider()
+    {
+        if (!File.Exists(ActiveProviderPath))
+            return "OpenAI";
+
+        var provider = File.ReadAllText(ActiveProviderPath).Trim();
+        return provider is "OpenAI" or "Anthropic" or "Google" or "OpenRouter"
+            ? provider
+            : "OpenAI";
     }
 
     public string? ReadApiKey(string provider)
