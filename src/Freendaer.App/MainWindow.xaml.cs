@@ -12,13 +12,16 @@ public partial class MainWindow : Window
 {
     private readonly ProviderSettingsService _providerSettings = new();
     private readonly ChatCompletionService _chatService = new();
+    private readonly ChatHistoryService _chatHistory = new();
     private readonly List<ChatTurn> _conversation = [];
+    private string _currentSessionId = Guid.NewGuid().ToString("N");
     private bool _isSending;
 
     public MainWindow()
     {
         InitializeComponent();
         RefreshProviderStatus();
+        Closing += (_, _) => SaveCurrentConversation();
     }
 
     private void SetPage(string title, string subtitle)
@@ -53,7 +56,9 @@ public partial class MainWindow : Window
 
     private void HomeNav_Click(object sender, RoutedEventArgs e)
     {
+        SaveCurrentConversation();
         _conversation.Clear();
+        _currentSessionId = Guid.NewGuid().ToString("N");
         ConversationPanel.Children.Clear();
         AddWelcomeContent();
         SetPage("Yeni sohbet", "FREENDAER masaüstü asistanı");
@@ -81,9 +86,25 @@ public partial class MainWindow : Window
 
     private void HistoryNav_Click(object sender, RoutedEventArgs e)
     {
-        SetPage("Geçmiş", "Önceki sohbetlerin burada listelenecek.");
-        MessageBox.Show("Kalıcı sohbet geçmişi sonraki geliştirme aşamasında eklenecek.",
-            "FREENDAER", MessageBoxButton.OK, MessageBoxImage.Information);
+        SaveCurrentConversation();
+        var window = new HistoryWindow { Owner = this };
+        if (window.ShowDialog() != true || window.SelectedSession is null)
+            return;
+
+        _conversation.Clear();
+        _conversation.AddRange(window.SelectedSession.Turns);
+        _currentSessionId = window.SelectedSession.Id;
+        ConversationPanel.Children.Clear();
+
+        foreach (var turn in _conversation)
+        {
+            var isUser = turn.Role == "user";
+            AppendMessage(isUser ? "Sen" : "AI", turn.Content, isUser);
+        }
+
+        SetPage(window.SelectedSession.Title, "Kayıtlı sohbet · " +
+            window.SelectedSession.UpdatedAt.ToString("dd.MM.yyyy HH:mm"));
+        FooterStatus.Text = "Kayıtlı sohbet açıldı. Devam edebilirsin.";
     }
 
     private void ToolsNav_Click(object sender, RoutedEventArgs e)
@@ -151,6 +172,7 @@ public partial class MainWindow : Window
             if (string.IsNullOrWhiteSpace(answer)) answer = "Sağlayıcı boş bir yanıt döndürdü.";
             _conversation.Add(new ChatTurn("user", message));
             _conversation.Add(new ChatTurn("assistant", answer));
+            SaveCurrentConversation();
             AppendMessage(provider, answer, false);
             FooterStatus.Text = $"{provider} yanıt verdi.";
             SetPage("Sohbet", $"{provider} · {config.Model}");
@@ -177,6 +199,27 @@ public partial class MainWindow : Window
             PromptInput.IsEnabled = true;
             SendButton.Content = "↑";
             PromptInput.Focus();
+        }
+    }
+
+    private void SaveCurrentConversation()
+    {
+        if (_conversation.Count == 0)
+            return;
+
+        var firstMessage = _conversation.FirstOrDefault(turn => turn.Role == "user")?.Content ?? "Yeni sohbet";
+        var title = firstMessage.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (title.Length > 52)
+            title = title[..52] + "…";
+
+        try
+        {
+            _chatHistory.Save(new StoredChatSession(
+                _currentSessionId, title, DateTime.UtcNow, _conversation.ToList()));
+        }
+        catch (Exception ex)
+        {
+            FooterStatus.Text = $"Sohbet geçmişi kaydedilemedi: {ex.Message}";
         }
     }
 

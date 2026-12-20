@@ -33,6 +33,8 @@ Uzun vadeli hedefimiz; farklı yapay zekâ sağlayıcılarıyla çalışabilen, 
 | OpenAI, Claude, Gemini ve OpenRouter sohbet bağlantıları | Kodlandı |
 | Sağlayıcı ve model ayarları | İlk sürüm kodlandı |
 | API anahtarlarını Windows DPAPI ile yerel şifreli saklama | Kodlandı |
+| Sohbet geçmişini DPAPI ile şifreleyerek yerel saklama | İlk sürüm kodlandı |
+| Önceki sohbetleri görüntüleme, açma ve silme | İlk sürüm kodlandı |
 | Not Defteri, Hesap Makinesi, Paint ve Dosya Gezgini başlatma | İlk sürüm kodlandı |
 | Uygulama başlatma öncesi kullanıcı onayı | Kodlandı |
 | Ekran görüntüsü alma ve uygulamada gösterme | İlk sürüm kodlandı |
@@ -44,7 +46,7 @@ Uzun vadeli hedefimiz; farklı yapay zekâ sağlayıcılarıyla çalışabilen, 
 | Model keşfi, bağlantı testi ve akış yanıtları | Geliştirilecek |
 | Kapsamlı güvenlik ve Windows testleri | Geliştirilecek |
 
-**Not:** “İlk sürüm kodlandı” olarak belirtilen özellikler geliştirme deposuna eklendi; Windows üzerinde derleme ve gerçek kullanım testleri tamamlanmış değildir. Özelliklerin kararlılığı doğrulandıkça durumları güncellenecektir.
+**Not:** “İlk sürüm kodlandı” olarak belirtilen özellikler geliştirme deposuna eklendi; Windows üzerinde gerçek kullanım testleri tamamlanmış değildir. Özelliklerin kararlılığı doğrulandıkça durumları güncellenecektir.
 
 ## Desteklenen yapay zekâ sağlayıcıları
 
@@ -71,6 +73,8 @@ Kullanıcı kontrolü projenin temel ilkelerindendir.
 
 - API anahtarları GitHub deposuna gönderilmez.
 - API anahtarları Windows DPAPI ile yerel kullanıcı hesabına bağlı olarak korunur.
+- Sohbet geçmişi Windows DPAPI ile şifrelenerek yerel cihazda saklanır.
+- Sohbet geçmişi en fazla 100 konuşmayla sınırlandırılır.
 - Fare ve klavye işlemleri öncesinde kullanıcı onayı istenir.
 - Uygulamada acil durdurma kontrolü bulunur.
 - Ekran görüntüsü, kullanıcı AI analizi başlattığında seçili sağlayıcıya gönderilir.
@@ -87,11 +91,12 @@ Kullanıcı kontrolü projenin temel ilkelerindendir.
 - [x] Görüntüyü AI sağlayıcısına göndererek analiz etme
 - [x] Onaylı fare ve klavye girişleri
 - [x] Acil durdurma altyapısı
+- [x] Şifreli sohbet geçmişi
 - [ ] Ortak AI araç çağırma ve görev yürütme motoru
 - [ ] Model listesi ve bağlantı testi
 - [ ] Sesli etkileşim
 - [ ] Daha kapsamlı izin ve güvenlik sistemi
-- [ ] Windows derleme, test ve paketleme
+- [ ] Windows üzerinde gerçek kullanım testleri ve paketleme
 - [ ] İlk kararlı sürüm
 
 ## Katkıda bulunun
