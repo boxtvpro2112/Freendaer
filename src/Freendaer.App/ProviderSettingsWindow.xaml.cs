@@ -11,17 +11,16 @@ public partial class ProviderSettingsWindow : Window
     public ProviderSettingsWindow()
     {
         InitializeComponent();
-        var active = _settings.GetActiveProvider();
+
+        var activeProvider = _settings.GetActiveProvider();
         ProviderCombo.SelectedIndex = ProviderCombo.Items
             .Cast<ComboBoxItem>()
             .ToList()
-            .FindIndex(item => item.Tag?.ToString() == active);
-        if (ProviderCombo.SelectedIndex < 0)
-            var active = _settings.GetActiveProvider();
-        ProviderCombo.SelectedIndex = ProviderCombo.Items.Cast<ComboBoxItem>()
-            .ToList().FindIndex(item => item.Tag?.ToString() == active);
+            .FindIndex(item => item.Tag?.ToString() == activeProvider);
+
         if (ProviderCombo.SelectedIndex < 0)
             ProviderCombo.SelectedIndex = 0;
+
         LoadSelectedProvider();
     }
 
@@ -41,7 +40,9 @@ public partial class ProviderSettingsWindow : Window
         EndpointInput.Text = config?.Endpoint ?? ProviderDefaults.Endpoint(provider);
         ModelInput.Text = config?.Model ?? string.Empty;
         ApiKeyInput.Password = string.Empty;
-        StatusText.Text = config is null ? "Bu sağlayıcı için henüz ayar kaydedilmedi." : "Kayıtlı ayarlar yüklendi. Güvenlik nedeniyle anahtar tekrar gösterilmez.";
+        StatusText.Text = config is null
+            ? "Bu sağlayıcı için henüz ayar kaydedilmedi."
+            : "Kayıtlı ayarlar yüklendi. Güvenlik nedeniyle anahtar tekrar gösterilmez.";
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
