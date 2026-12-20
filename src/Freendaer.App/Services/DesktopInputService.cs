@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using System.Windows.Forms;
+
 
 namespace Freendaer.App.Services;
 
@@ -12,12 +12,13 @@ public sealed class DesktopInputService
     [StructLayout(LayoutKind.Sequential)] private struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public nint dwExtraInfo; }
     [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint count, INPUT[] inputs, int size);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
 
     public void Click(int x, int y, bool confirmed)
     {
         if (!confirmed) throw new UnauthorizedAccessException("Fare tıklaması için kullanıcı onayı gerekli.");
-        var bounds = Screen.PrimaryScreen?.Bounds ?? throw new InvalidOperationException("Ekran bulunamadı.");
-        if (x < 0 || y < 0 || x >= bounds.Width || y >= bounds.Height) throw new ArgumentOutOfRangeException(nameof(x), "Koordinatlar ekran sınırlarının dışında.");
+        var width = GetSystemMetrics(0); var height = GetSystemMetrics(1);
+        if (x < 0 || y < 0 || x >= width || y >= height) throw new ArgumentOutOfRangeException(nameof(x), "Koordinatlar ekran sınırlarının dışında.");
         if (!SetCursorPos(x, y)) throw new InvalidOperationException("Fare konumu değiştirilemedi.");
         Send([Mouse(MouseLeftDown), Mouse(MouseLeftUp)]);
     }
