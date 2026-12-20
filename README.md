@@ -70,6 +70,9 @@ Project Roadmap
 - [x] AI provider configuration and encrypted local key storage
 - [x] Initial chat integration for OpenAI, Claude, Gemini, and OpenRouter
 - [ ] Model discovery, connection testing, and streaming responses
+- [x] Permission-based launcher for Notepad, Calculator, Paint, and File Explorer
+- [x] Local tool permissions with confirmation before launching an application
+- [ ] Shared AI tool-calling engine for desktop actions
 - [ ] Screen understanding
 - [ ] Mouse and keyboard control
 - [ ] Voice interaction
