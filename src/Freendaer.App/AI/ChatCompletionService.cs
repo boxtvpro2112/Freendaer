@@ -80,7 +80,7 @@ public sealed class ChatCompletionService
         IReadOnlyList<ChatTurn> turns, CancellationToken ct)
     {
         var url = config.Endpoint.TrimEnd('/') + "/models/" + Uri.EscapeDataString(config.Model) +
-            ":generateContent?key=" + Uri.EscapeDataString(key);
+            ":generateContent";
         var body = new {
             contents = turns.Where(t => t.Role is "user" or "assistant").Select(t => new {
                 role = t.Role == "assistant" ? "model" : "user",
@@ -88,6 +88,7 @@ public sealed class ChatCompletionService
             }).ToArray()
         };
         using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonBody(body) };
+        request.Headers.TryAddWithoutValidation("x-goog-api-key", key);
         using var response = await Http.SendAsync(request, ct);
         var json = await response.Content.ReadAsStringAsync(ct);
         EnsureSuccess(response.StatusCode, json, "Google Gemini");
