@@ -81,5 +81,7 @@ public partial class ToolsWindow : Window
         }
     }
 
+    private void ScreenControl_Click(object sender, RoutedEventArgs e) => new ScreenControlWindow { Owner = this }.ShowDialog();
+
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }
