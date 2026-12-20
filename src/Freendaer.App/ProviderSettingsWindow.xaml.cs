@@ -11,7 +11,13 @@ public partial class ProviderSettingsWindow : Window
     public ProviderSettingsWindow()
     {
         InitializeComponent();
-        ProviderCombo.SelectedIndex = 0;
+        var active = _settings.GetActiveProvider();
+        ProviderCombo.SelectedIndex = ProviderCombo.Items
+            .Cast<ComboBoxItem>()
+            .ToList()
+            .FindIndex(item => item.Tag?.ToString() == active);
+        if (ProviderCombo.SelectedIndex < 0)
+            ProviderCombo.SelectedIndex = 0;
         LoadSelectedProvider();
     }
 
@@ -56,6 +62,7 @@ public partial class ProviderSettingsWindow : Window
         try
         {
             _settings.Save(SelectedProvider, new ProviderConfiguration(endpoint, model), apiKey);
+            _settings.SetActiveProvider(SelectedProvider);
             ApiKeyInput.Clear();
             StatusText.Text = "Ayarlar kaydedildi. API anahtarı Windows DPAPI ile şifrelendi.";
         }
