@@ -88,9 +88,8 @@ public partial class MainWindow : Window
 
     private void ToolsNav_Click(object sender, RoutedEventArgs e)
     {
-        SetPage("Araçlar", "Masaüstü kontrol araçları");
-        MessageBox.Show("Ekran, fare ve klavye araçları güvenli izin sistemiyle eklenecek.",
-            "FREENDAER", MessageBoxButton.OK, MessageBoxImage.Information);
+        SetPage("Araçlar", "İzin verilen masaüstü uygulamaları");
+        new ToolsWindow { Owner = this }.ShowDialog();
     }
 
     private void ProvidersNav_Click(object sender, RoutedEventArgs e)
