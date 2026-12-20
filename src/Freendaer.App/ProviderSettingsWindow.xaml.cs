@@ -17,6 +17,10 @@ public partial class ProviderSettingsWindow : Window
             .ToList()
             .FindIndex(item => item.Tag?.ToString() == active);
         if (ProviderCombo.SelectedIndex < 0)
+            var active = _settings.GetActiveProvider();
+        ProviderCombo.SelectedIndex = ProviderCombo.Items.Cast<ComboBoxItem>()
+            .ToList().FindIndex(item => item.Tag?.ToString() == active);
+        if (ProviderCombo.SelectedIndex < 0)
             ProviderCombo.SelectedIndex = 0;
         LoadSelectedProvider();
     }
