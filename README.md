@@ -34,11 +34,11 @@ Features are planned and will be implemented progressively.
 
 Supported AI Providers
 
-Provider| Status
-OpenAI| Planned
-Anthropic Claude| Planned
-Google Gemini| Planned
-OpenRouter| Planned
+Provider | Status
+OpenAI | Chat client implemented
+Anthropic Claude | Chat client implemented
+Google Gemini | Chat client implemented
+OpenRouter | Chat client implemented
 
 All providers will use a shared agent engine. The selected provider should not limit FREENDAER's core capabilities.
 
@@ -67,8 +67,9 @@ Project Roadmap
 
 - [x] Project foundation
 - [x] Initial WPF desktop interface
-- [ ] AI provider integration
-- [ ] Model selection and configuration
+- [x] AI provider configuration and encrypted local key storage
+- [x] Initial chat integration for OpenAI, Claude, Gemini, and OpenRouter
+- [ ] Model discovery, connection testing, and streaming responses
 - [ ] Screen understanding
 - [ ] Mouse and keyboard control
 - [ ] Voice interaction
