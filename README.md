@@ -1,98 +1,115 @@
-FREENDAER
+# FREENDAER
 
 <p align="center">
-  <img src="images/readme.png" alt="FREENDAER - Intelligence Without Limits" width="100%">
-</p><h3 align="center">Intelligence Without Limits.</h3><p align="center">
-  An AI-powered desktop agent for Windows.
-</p>---
+  <img src="images/readme-tr.svg" alt="FREENDAER — Sınırsız Zekâ" width="100%">
+</p>
 
-FREENDAER is an AI-powered desktop agent for Windows, designed to bring intelligent assistance and computer interaction into one unified experience.
+<h3 align="center">Sınırsız Zekâ.</h3>
+<p align="center"><strong>Türkiye'de geliştirilen, Windows için yapay zekâ destekli masaüstü asistanı.</strong></p>
 
-Use your preferred AI provider and let FREENDAER help you understand your screen, interact with applications, automate tasks, and work more efficiently.
+---
 
-«Your computer. Your AI. Your control.»
+## 🇹🇷 Türkiye'den teknoloji, herkes için özgürlük
 
-Vision
+**FREENDAER**, Türkiye'de geliştirilen bağımsız bir yazılım projesidir. Amacımız, yapay zekâyı yalnızca sorulara cevap veren bir sohbet aracı olmaktan çıkarıp bilgisayarda kullanıcısına yardımcı olabilen bir masaüstü asistanına dönüştürmek.
 
-We believe AI should do more than generate text.
+Yerli yazılım geliştirme ekosistemine katkı sunmayı, erişilebilir ve kullanıcı kontrolünü esas alan bir teknoloji üretmeyi hedefliyoruz. FREENDAER'in kaynak kodu açık geliştirme süreciyle topluluğun katkısına sunulmaktadır.
 
-FREENDAER aims to make AI a practical desktop companion that can understand what's happening on your computer and help you take action.
+> **Türkiye'de geliştiriliyor. Kullanıcının kontrolünde. Sınırları birlikte genişletiyoruz.**
 
-Our goal is to build a flexible, provider-independent AI agent that puts users in control.
+FREENDAER'in uygulama altyapısı yerli olarak geliştirilmektedir. Yapay zekâ yanıtları için OpenAI, Anthropic Claude, Google Gemini ve OpenRouter gibi harici sağlayıcılar kullanılabilir; bu servisler FREENDAER'e ait değildir.
 
-Planned Features
+## Projenin amacı
 
-- Multi-AI Support — OpenAI, Claude, Gemini, and OpenRouter.
-- Screen Understanding — Interpret what's visible on your screen.
-- Voice Interaction — Communicate naturally using voice commands.
-- Computer Control — Interact with applications using mouse and keyboard.
-- Task Automation — Assist with repetitive desktop workflows.
-- User Control — Review and interrupt actions whenever needed.
-- Secure API Key Storage — Protect provider credentials locally.
+Yapay zekânın yalnızca metin üretmesini değil, kullanıcının izniyle bilgisayardaki işleri anlamasına ve gerçekleştirmesine yardımcı olmasını istiyoruz.
 
-Features are planned and will be implemented progressively.
+Uzun vadeli hedefimiz; farklı yapay zekâ sağlayıcılarıyla çalışabilen, ekranı yorumlayabilen, uygulamalarla etkileşim kurabilen ve tüm önemli adımlarda kullanıcıya kontrol veren ortak bir masaüstü asistanı oluşturmaktır.
 
-Supported AI Providers
+## Özellikler
 
-Provider | Status
-OpenAI | Chat client implemented
-Anthropic Claude | Chat client implemented
-Google Gemini | Chat client implemented
-OpenRouter | Chat client implemented
+| Özellik | Durum |
+|---|---|
+| Windows için yerel masaüstü arayüzü | Kodlandı |
+| OpenAI, Claude, Gemini ve OpenRouter sohbet bağlantıları | Kodlandı |
+| Sağlayıcı ve model ayarları | İlk sürüm kodlandı |
+| API anahtarlarını Windows DPAPI ile yerel şifreli saklama | Kodlandı |
+| Not Defteri, Hesap Makinesi, Paint ve Dosya Gezgini başlatma | İlk sürüm kodlandı |
+| Uygulama başlatma öncesi kullanıcı onayı | Kodlandı |
+| Ekran görüntüsü alma ve uygulamada gösterme | İlk sürüm kodlandı |
+| Ekran görüntüsünü seçili AI sağlayıcısına analiz ettirme | İlk sürüm kodlandı |
+| Onaylı fare tıklaması ve klavye metin girişi | İlk sürüm kodlandı |
+| Acil durdurma kontrolü | İlk sürüm kodlandı |
+| Sesli komutlar ve sesli yanıtlar | Planlanıyor |
+| Ortak AI araç kullanımı ve görev planlama motoru | Geliştirilecek |
+| Model keşfi, bağlantı testi ve akış yanıtları | Geliştirilecek |
+| Kapsamlı güvenlik ve Windows testleri | Geliştirilecek |
 
-All providers will use a shared agent engine. The selected provider should not limit FREENDAER's core capabilities.
+**Not:** “İlk sürüm kodlandı” olarak belirtilen özellikler geliştirme deposuna eklendi; Windows üzerinde derleme ve gerçek kullanım testleri tamamlanmış değildir. Özelliklerin kararlılığı doğrulandıkça durumları güncellenecektir.
 
-Technology
+## Desteklenen yapay zekâ sağlayıcıları
 
-The initial architecture is planned around:
+- **OpenAI**
+- **Anthropic Claude**
+- **Google Gemini**
+- **OpenRouter**
 
-- C#
-- .NET 10
-- WPF (Windows Presentation Foundation)
-- Windows APIs
-- SQLite (planned)
+Kullanıcı kendi API erişimini ve modelini yapılandırır. API anahtarları kaynak koduna eklenmez; Windows kullanıcısına özel DPAPI korumasıyla yerel cihazda saklanır.
 
-Technology choices may evolve during development.
+## Teknoloji altyapısı
 
-Privacy & Security
+- **C#**
+- **.NET 10**
+- **WPF (Windows Presentation Foundation)**
+- **Windows API'leri**
+- **Git ve GitHub**
 
-Security and user control are core design principles.
+FREENDAER, web sayfası veya Electron uygulaması değil; Windows için yerel masaüstü uygulaması olarak geliştirilmektedir.
 
-- API keys should be stored securely on the user's device.
-- Sensitive actions should require user confirmation.
-- Users should be able to stop ongoing operations.
-- Agent actions should be transparent.
+## Güvenlik ve gizlilik
 
-Project Roadmap
+Kullanıcı kontrolü projenin temel ilkelerindendir.
 
-- [x] Project foundation
-- [x] Initial WPF desktop interface
-- [x] AI provider configuration and encrypted local key storage
-- [x] Initial chat integration for OpenAI, Claude, Gemini, and OpenRouter
-- [ ] Model discovery, connection testing, and streaming responses
-- [x] Permission-based launcher for Notepad, Calculator, Paint, and File Explorer
-- [x] Local tool permissions with confirmation before launching an application
-- [ ] Shared AI tool-calling engine for desktop actions
-- [ ] Screen understanding
-- [ ] Mouse and keyboard control
-- [ ] Voice interaction
-- [ ] Task automation
-- [ ] Security and testing
-- [ ] Windows application release
+- API anahtarları GitHub deposuna gönderilmez.
+- API anahtarları Windows DPAPI ile yerel kullanıcı hesabına bağlı olarak korunur.
+- Fare ve klavye işlemleri öncesinde kullanıcı onayı istenir.
+- Uygulamada acil durdurma kontrolü bulunur.
+- Ekran görüntüsü, kullanıcı AI analizi başlattığında seçili sağlayıcıya gönderilir.
+- Hassas işlemlerde açık onay ve şeffaflık hedeflenir.
 
-Contributing
+## Yol haritası
 
-We welcome developers, designers, testers, and AI enthusiasts who want to help shape the future of desktop AI agents.
+- [x] Proje ve WPF uygulama temeli
+- [x] Yapay zekâ sağlayıcı ayarları
+- [x] Çoklu sağlayıcı sohbet altyapısı
+- [x] Yerel ve şifreli API anahtarı saklama
+- [x] İzin kontrollü temel uygulama başlatma
+- [x] Ekran görüntüsü yakalama arayüzü
+- [x] Görüntüyü AI sağlayıcısına göndererek analiz etme
+- [x] Onaylı fare ve klavye girişleri
+- [x] Acil durdurma altyapısı
+- [ ] Ortak AI araç çağırma ve görev yürütme motoru
+- [ ] Model listesi ve bağlantı testi
+- [ ] Sesli etkileşim
+- [ ] Daha kapsamlı izin ve güvenlik sistemi
+- [ ] Windows derleme, test ve paketleme
+- [ ] İlk kararlı sürüm
 
-Contributions, ideas, and feedback are welcome.
+## Katkıda bulunun
 
-License
+FREENDAER'i birlikte geliştirmek istiyoruz. Yazılımcılar, tasarımcılar, test kullanıcıları ve yapay zekâ meraklıları katkıda bulunabilir.
 
-License information will be added before the first public release.
+- Hata bildirmek için GitHub Issues bölümünü kullanın.
+- Yeni fikirlerinizi ve geliştirme önerilerinizi paylaşın.
+- Kod katkıları için Pull Request açabilirsiniz.
+
+## Lisans
+
+Lisans henüz belirlenmemiştir. İlk kararlı genel sürüm öncesinde lisans bilgisi eklenecektir.
 
 ---
 
 <p align="center">
   <strong>FREENDAER</strong><br>
-  Intelligence Without Limits.
+  Sınırsız Zekâ.<br>
+  <sub>Türkiye'de geliştirilen bağımsız bir masaüstü yapay zekâ projesi.</sub>
 </p>
