@@ -1,4 +1,4 @@
-*FREENDAER
+**FREENDAER**
 
 Intelligence Without Limits.
 
