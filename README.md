@@ -46,11 +46,11 @@ Technology
 
 The initial architecture is planned around:
 
-- Electron
-- TypeScript
-- HTML / CSS
+- C#
+- .NET 10
+- WPF (Windows Presentation Foundation)
 - Windows APIs
-- SQLite
+- SQLite (planned)
 
 Technology choices may evolve during development.
 
@@ -65,8 +65,8 @@ Security and user control are core design principles.
 
 Project Roadmap
 
-- [ ] Project foundation
-- [ ] Desktop user interface
+- [x] Project foundation
+- [x] Initial WPF desktop interface
 - [ ] AI provider integration
 - [ ] Model selection and configuration
 - [ ] Screen understanding
