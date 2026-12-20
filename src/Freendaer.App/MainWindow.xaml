@@ -31,7 +31,7 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="FREENDAER" FontSize="16" FontWeight="Bold" CharacterSpacing="90"/>
+                        <TextBlock Text="FREENDAER" FontSize="16" FontWeight="Bold"/>
                         <TextBlock Text="INTELLIGENCE WITHOUT LIMITS" FontSize="8" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
