@@ -25,6 +25,21 @@ public partial class ScreenControlWindow : Window
         }
         catch (Exception ex) { StatusText.Text = $"Ekran görüntüsü alınamadı: {ex.Message}"; }
     }
+    private void EmergencyStop_Click(object sender, RoutedEventArgs e)
+    {
+        DesktopInputService.EmergencyStop();
+        StatusText.Text = "ACİL DURDURMA ETKİN · Fare ve klavye girişleri engellendi.";
+        MessageBox.Show("Fare ve klavye kontrolü durduruldu.", "FREENDAER · Acil durdurma", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void Resume_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show("Fare ve klavye kontrolünü yeniden etkinleştirmek istiyor musun?", "Kontrolü yeniden aç",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        DesktopInputService.ResumeAfterConfirmation();
+        StatusText.Text = "Kontrol yeniden etkin. Her işlem yine ayrı onay ister.";
+    }
+
     private async void Analyze_Click(object sender, RoutedEventArgs e)
     {
         try
