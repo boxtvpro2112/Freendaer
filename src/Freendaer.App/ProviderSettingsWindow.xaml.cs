@@ -51,9 +51,9 @@ public partial class ProviderSettingsWindow : Window
         var apiKey = ApiKeyInput.Password.Trim();
 
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            uri.Scheme != Uri.UriSchemeHttps)
         {
-            StatusText.Text = "Geçerli bir HTTP veya HTTPS API adresi gir.";
+            StatusText.Text = "Güvenlik için geçerli bir HTTPS API adresi gir.";
             return;
         }
 
