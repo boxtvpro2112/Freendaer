@@ -11,7 +11,9 @@ public partial class ProviderSettingsWindow : Window
     private readonly ProviderSettingsService _settings = new();
     private readonly ChatCompletionService _chatService = new();
     private readonly ModelCatalogService _modelCatalog = new();
+    private readonly List<string> _availableModels = new();
     private bool _isTesting;
+    private bool _isRefreshingModels;
 
     public ProviderSettingsWindow()
     {
@@ -44,11 +46,42 @@ public partial class ProviderSettingsWindow : Window
         var config = _settings.Load(provider);
         EndpointInput.Text = config?.Endpoint ?? ProviderDefaults.Endpoint(provider);
         ModelCombo.Text = config?.Model ?? string.Empty;
+        _availableModels.Clear();
         ModelCombo.Items.Clear();
+        ModelSearchInput.Clear();
         ApiKeyInput.Password = string.Empty;
         StatusText.Text = config is null
             ? "Bu sağlayıcı için henüz ayar kaydedilmedi."
             : "Kayıtlı ayarlar yüklendi. Güvenlik nedeniyle anahtar tekrar gösterilmez.";
+    }
+
+    private void ModelSearchInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isRefreshingModels)
+            return;
+
+        var currentText = ModelCombo.Text;
+        var query = ModelSearchInput.Text.Trim();
+
+        _isRefreshingModels = true;
+        try
+        {
+            ModelCombo.Items.Clear();
+            var filtered = string.IsNullOrWhiteSpace(query)
+                ? _availableModels
+                : _availableModels.Where(x => x.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            foreach (var model in filtered)
+                ModelCombo.Items.Add(model);
+
+            ModelCombo.Text = currentText;
+            if (_availableModels.Count > 0)
+                StatusText.Text = $"{filtered.Count} / {_availableModels.Count} model gösteriliyor.";
+        }
+        finally
+        {
+            _isRefreshingModels = false;
+        }
     }
 
     private bool TrySaveCurrentSettings(out string error)
@@ -128,20 +161,25 @@ public partial class ProviderSettingsWindow : Window
             var models = await _modelCatalog.GetModelsAsync(SelectedProvider, endpoint, apiKey);
             if (models.Count == 0)
             {
+                _availableModels.Clear();
+                ModelCombo.Items.Clear();
                 StatusText.Text = "Sağlayıcı erişilebilir ancak listelenecek model döndürmedi. Model kimliğini elle yazabilirsin.";
                 return;
             }
 
             var previous = ModelCombo.Text;
+            _availableModels.Clear();
+            _availableModels.AddRange(models);
+            ModelSearchInput.Clear();
             ModelCombo.Items.Clear();
-            foreach (var model in models)
+            foreach (var model in _availableModels)
                 ModelCombo.Items.Add(model);
 
             ModelCombo.Text = models.Contains(previous, StringComparer.OrdinalIgnoreCase)
                 ? previous
                 : models[0];
 
-            StatusText.Text = $"{models.Count} model bulundu. Listeden bir model seçebilir veya kimliğini elle yazabilirsin.";
+            StatusText.Text = $"{models.Count} model bulundu. Arama alanından filtreleyebilir veya kimliği elle yazabilirsin.";
         }
         catch (TaskCanceledException)
         {
@@ -169,6 +207,7 @@ public partial class ProviderSettingsWindow : Window
         SaveButton.IsEnabled = !busy;
         ProviderCombo.IsEnabled = !busy;
         EndpointInput.IsEnabled = !busy;
+        ModelSearchInput.IsEnabled = !busy;
         ModelCombo.IsEnabled = !busy;
         ApiKeyInput.IsEnabled = !busy;
     }
