@@ -1,0 +1,80 @@
+<Window x:Class="Freendaer.App.ScreenControlWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ekran ve kontrol - FREENDEAR" Width="1100" Height="760"
+        MinWidth="820" MinHeight="600" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource TextBrush}">
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock Text="Ekran kontrolü" FontSize="23" FontWeight="SemiBold"/>
+                <TextBlock Text="Ekran görüntüsü al, ardından onaylı fare ve klavye işlemlerini denetle." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Acil durdur" Click="EmergencyStop_Click" Background="#8E3434" Foreground="White" BorderThickness="0" Padding="14,10" Margin="0,0,8,0"/>
+                <Button Content="Kontrolü aç" Click="Resume_Click" Background="#344333" Foreground="{StaticResource TextBrush}" BorderThickness="0" Padding="14,10" Margin="0,0,8,0"/>
+                <Button Content="AI ile analiz et" Click="Analyze_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="16,10" Margin="0,0,8,0"/>
+                <Button Content="Ekranı yenile" Click="Capture_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="16,10"/>
+            </StackPanel>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+            <Border Background="#080B09" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="0,0,14,0">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Image x:Name="ScreenImage" Stretch="Uniform"/></ScrollViewer>
+            </Border>
+                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15">
+                    <StackPanel>
+                        <TextBlock Text="AI GÖREV PLANI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Masaüstünde yapmak istediğin işi yaz. AI önce adımları hazırlasın." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                        <TextBox x:Name="TaskRequestInput" Height="76" AcceptsReturn="True" TextWrapping="Wrap" Padding="8" VerticalContentAlignment="Top" />
+                        <Button Content="Görev planı oluştur..." Click="PlanTask_Click" Margin="0,10,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                        <TextBlock Text="Hiçbir adım otomatik uygulanmaz. Her adım için ayrı onay gerekir." TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,9,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15">
+                    <StackPanel>
+                        <TextBlock Text="FARE TIKLAMASI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Ekran görüntüsündeki koordinatları gir." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,12"/>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="X" FontSize="10"/><TextBox x:Name="MouseX" Text="400" Margin="0,5,5,0" Padding="8"/></StackPanel>
+                            <StackPanel Grid.Column="1"><TextBlock Text="Y" FontSize="10"/><TextBox x:Name="MouseY" Text="300" Margin="5,5,0,0" Padding="8"/></StackPanel>
+                        </Grid>
+                        <Button Content="Tıkla..." Click="ClickAt_Click" Margin="0,12,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="KLAVYE GİRİŞİ" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Metin, o anda odakta olan alana yazılır." FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,10"/>
+                        <TextBox x:Name="TextToType" Height="90" AcceptsReturn="True" TextWrapping="Wrap" Padding="8" VerticalContentAlignment="Top"/>
+                        <Button Content="Metni yaz..." Click="TypeText_Click" Margin="0,12,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="KLAVYE KISAYOLLARI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Yalnızca listelenen güvenli kısayollar kullanılabilir." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                        <ComboBox x:Name="ShortcutCombo" SelectedIndex="0" Padding="7">
+                            <ComboBoxItem Content="Kopyala · Ctrl+C" Tag="CTRL+C"/>
+                            <ComboBoxItem Content="Yapıştır · Ctrl+V" Tag="CTRL+V"/>
+                            <ComboBoxItem Content="Kes · Ctrl+X" Tag="CTRL+X"/>
+                            <ComboBoxItem Content="Geri al · Ctrl+Z" Tag="CTRL+Z"/>
+                            <ComboBoxItem Content="Yinele · Ctrl+Y" Tag="CTRL+Y"/>
+                            <ComboBoxItem Content="Tümünü seç · Ctrl+A" Tag="CTRL+A"/>
+                            <ComboBoxItem Content="Kaydet · Ctrl+S" Tag="CTRL+S"/>
+                            <ComboBoxItem Content="Bul · Ctrl+F" Tag="CTRL+F"/>
+                            <ComboBoxItem Content="Pencere değiştir · Alt+Tab" Tag="ALT+TAB"/>
+                            <ComboBoxItem Content="Masaüstünü göster · Win+D" Tag="WIN+D"/>
+                        </ComboBox>
+                        <Button Content="Kısayolu uygula..." Click="Shortcut_Click" Margin="0,12,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="Her fare/klavye eyleminde ayrı onay gösterilir. Bu pencere açıkken otomatik işlem yapılmaz." TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="3,14,3,0"/>
+            </StackPanel></ScrollViewer>
+        </Grid>
+        <TextBlock x:Name="StatusText" Grid.Row="2" Text="Henüz ekran görüntüsü alınmadı." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="2,12,0,0"/>
+    </Grid>
+</Window>

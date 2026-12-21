@@ -1,0 +1,105 @@
+<Window x:Class="Freendaer.App.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sohbet geçmişi - FREENDAER" Height="620" Width="760"
+        MinHeight="500" MinWidth="620" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundBrush}"
+        Foreground="{StaticResource TextBrush}" FontFamily="Segoe UI">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="Sohbet geçmişi" FontSize="25" FontWeight="SemiBold"/>
+            <TextBlock Text="Önceki konuşmaların bu Windows hesabında şifreli olarak saklanır."
+                       FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,7,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="8" Margin="0,0,10,0">
+                <ListBox x:Name="HistoryList" BorderThickness="0" Background="Transparent"
+                         Foreground="{StaticResource TextBrush}" SelectionChanged="HistoryList_SelectionChanged"
+                         MouseDoubleClick="HistoryList_MouseDoubleClick"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="10"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}"
+                                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#2A392A"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#253126"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding UpdatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                                           FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Border Grid.Column="1" Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="12" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="SOHBET DETAYI" FontSize="10" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock x:Name="DetailsTitle" Text="Bir sohbet seç"
+                               FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                    <TextBlock x:Name="DetailsMeta" Text="Seçtiğin konuşmayı buradan açabilirsin."
+                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,9,0,0"/>
+                    <TextBlock x:Name="DetailsPreview" FontSize="11" Foreground="{StaticResource TextBrush}"
+                               TextWrapping="Wrap" Margin="0,18,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Text="Sohbetler yerel olarak saklanır."
+                       FontSize="10" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="Sil" Padding="18,10" Margin="0,0,9,0"
+                    Background="#3A2926" Foreground="#F0C6B9" BorderThickness="0"
+                    Click="DeleteButton_Click"/>
+            <Button Grid.Column="2" Content="Sohbeti aç" Padding="18,10"
+                    Style="{StaticResource PrimaryButtonStyle}" Click="OpenButton_Click"/>
+        </Grid>
+    </Grid>
+</Window>

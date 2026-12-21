@@ -1,0 +1,70 @@
+name: Publish FREENDEAR Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Sürüm etiketi (ör. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Freendaer.sln
+
+      - name: Build
+        run: dotnet build Freendaer.sln --configuration Release --no-restore
+
+      - name: Publish Windows x64 single-file EXE
+        run: dotnet publish src/Freendaer.App/Freendaer.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output ./publish
+
+      - name: Create GitHub Release and upload EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          target_commitish: main
+          name: FREENDEAR ${{ inputs.tag_name }}
+          body: |
+            ## FREENDEAR – İlk Windows sürümü
+
+            FREENDEAR'ın ilk herkese açık önizleme sürümü.
+
+            ### Özellikler
+            - C# ve .NET 10 ile geliştirilmiş yerel Windows masaüstü uygulaması
+            - OpenAI, Anthropic Claude, Google Gemini ve OpenRouter desteği
+            - API anahtarlarını Windows DPAPI ile yerel olarak koruma
+            - Yapay zekâ sohbeti ve model listesi
+            - Ekran görüntüsünü yapay zekâya analiz ettirme
+            - Kullanıcı onaylı fare, klavye ve uygulama kontrol araçları
+            - Acil durdurma özelliği
+
+            ### Sistem gereksinimleri
+            - Windows 10/11 (64-bit)
+            - İnternet bağlantısı
+            - Desteklenen bir yapay zekâ sağlayıcısına ait API anahtarı
+
+            ### Kurulum
+            ZIP dosyasını indirin, çıkartın ve `Freendaer.exe` dosyasını çalıştırın.
+
+            **Not:** Bu ilk önizleme sürümüdür. Bazı özellikler henüz gerçek kullanımda kapsamlı biçimde test edilmemiş olabilir. Yapay zekâ sağlayıcılarının kendi kullanım ücretleri geçerlidir.
+          files: publish/Freendaer.exe
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: true
