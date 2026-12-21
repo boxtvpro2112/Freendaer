@@ -253,7 +253,7 @@ public partial class ScreenControlWindow : Window
             prompt += "\n\nKULLANICININ GÖREVİ:\n" + request;
 
             var response = await _chat.AnalyzeImageAsync(screenshot, prompt);
-            var (summary, steps) = ParseTaskPlan(response);
+            var (summary, steps) = ParseTaskPlan(response, request);
             if (steps.Count == 0)
             {
                 MessageBox.Show(summary + "\n\nAI güvenli ve uygulanabilir bir adım oluşturmadı.",
@@ -316,7 +316,7 @@ public partial class ScreenControlWindow : Window
         }
     }
 
-    private static (string Summary, List<PlannedAction> Steps) ParseTaskPlan(string response)
+    private static (string Summary, List<PlannedAction> Steps) ParseTaskPlan(string response, string userRequest)
     {
         var start = response.IndexOf('{');
         var end = response.LastIndexOf('}');
@@ -344,10 +344,17 @@ public partial class ScreenControlWindow : Window
             var text = ReadString(item, "text", "");
             var shortcut = ReadString(item, "shortcut", "").Trim().ToUpperInvariant();
 
+            // AI çıktısı güvenilir kabul edilmez: tüm eylemler uygulama tarafında doğrulanır.
+            target = target.Length > 160 ? target[..160] : target;
+            reason = reason.Length > 240 ? reason[..240] : reason;
+
             var valid = type switch
             {
-                "click" => x >= 0 && y >= 0,
-                "type_text" => !string.IsNullOrWhiteSpace(text) && text.Length <= 2000,
+                "click" => DesktopInputService.IsPointOnPrimaryScreen(x, y),
+                // AI yalnızca kullanıcının isteğinde birebir bulunan metni yazabilir.
+                "type_text" => !string.IsNullOrWhiteSpace(text) &&
+                    text.Length <= 2000 &&
+                    userRequest.Contains(text, StringComparison.Ordinal),
                 "shortcut" => new[] { "CTRL+C", "CTRL+V", "CTRL+X", "CTRL+Z", "CTRL+Y", "CTRL+A",
                     "CTRL+S", "CTRL+F", "ALT+TAB", "WIN+D" }.Contains(shortcut),
                 _ => false

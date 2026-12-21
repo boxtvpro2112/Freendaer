@@ -13,6 +13,12 @@ public sealed class DesktopInputService
     [StructLayout(LayoutKind.Sequential)] private struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public nint dwExtraInfo; }
     private static volatile bool _emergencyStopped;
     public static bool IsEmergencyStopped => _emergencyStopped;
+    public static bool IsPointOnPrimaryScreen(int x, int y)
+    {
+        var width = GetSystemMetrics(0);
+        var height = GetSystemMetrics(1);
+        return x >= 0 && y >= 0 && x < width && y < height;
+    }
     public static void EmergencyStop() => _emergencyStopped = true;
     public static void ResumeAfterConfirmation() => _emergencyStopped = false;
 
@@ -24,8 +30,8 @@ public sealed class DesktopInputService
     {
         EnsureRunning();
         if (!confirmed) throw new UnauthorizedAccessException("Fare tıklaması için kullanıcı onayı gerekli.");
-        var width = GetSystemMetrics(0); var height = GetSystemMetrics(1);
-        if (x < 0 || y < 0 || x >= width || y >= height) throw new ArgumentOutOfRangeException(nameof(x), "Koordinatlar ekran sınırlarının dışında.");
+        if (!IsPointOnPrimaryScreen(x, y))
+            throw new ArgumentOutOfRangeException(nameof(x), "Koordinatlar ekran sınırlarının dışında.");
         if (!SetCursorPos(x, y)) throw new InvalidOperationException("Fare konumu değiştirilemedi.");
         Send([Mouse(MouseLeftDown), Mouse(MouseLeftUp)]);
     }
