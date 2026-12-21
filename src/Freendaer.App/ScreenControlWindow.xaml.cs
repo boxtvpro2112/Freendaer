@@ -269,7 +269,7 @@ public partial class ScreenControlWindow : Window
             for (var i = 0; i < steps.Count; i++)
                 overview.AppendLine($"{i + 1}. {DescribeAction(steps[i])}");
 
-            if (MessageBox.Show(overview + "\n\nAdımlar sırayla gösterilecek ve her biri için ayrıca onay istenecek. İlk adıma geçilsin mi?",
+            if (MessageBox.Show(overview.ToString() + "\n\nAdımlar sırayla gösterilecek ve her biri için ayrıca onay istenecek. İlk adıma geçilsin mi?",
                 "FREENDEAR · Görev planını incele", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 StatusText.Text = "Görev planı kullanıcı tarafından iptal edildi.";
