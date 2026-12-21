@@ -10,6 +10,7 @@ public partial class ProviderSettingsWindow : Window
 {
     private readonly ProviderSettingsService _settings = new();
     private readonly ChatCompletionService _chatService = new();
+    private readonly ModelCatalogService _modelCatalog = new();
     private bool _isTesting;
 
     public ProviderSettingsWindow()
@@ -42,7 +43,8 @@ public partial class ProviderSettingsWindow : Window
         var provider = SelectedProvider;
         var config = _settings.Load(provider);
         EndpointInput.Text = config?.Endpoint ?? ProviderDefaults.Endpoint(provider);
-        ModelInput.Text = config?.Model ?? string.Empty;
+        ModelCombo.Text = config?.Model ?? string.Empty;
+        ModelCombo.Items.Clear();
         ApiKeyInput.Password = string.Empty;
         StatusText.Text = config is null
             ? "Bu sağlayıcı için henüz ayar kaydedilmedi."
@@ -53,7 +55,7 @@ public partial class ProviderSettingsWindow : Window
     {
         error = string.Empty;
         var endpoint = EndpointInput.Text.Trim();
-        var model = ModelInput.Text.Trim();
+        var model = ModelCombo.Text.Trim();
         var apiKey = ApiKeyInput.Password.Trim();
 
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
@@ -94,6 +96,83 @@ public partial class ProviderSettingsWindow : Window
         StatusText.Text = "Ayarlar kaydedildi. API anahtarı Windows DPAPI ile şifrelendi.";
     }
 
+    private async void ModelsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isTesting)
+            return;
+
+        var endpoint = EndpointInput.Text.Trim();
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps)
+        {
+            StatusText.Text = "Model listesini almak için geçerli bir HTTPS API adresi gir.";
+            return;
+        }
+
+        var apiKey = ApiKeyInput.Password.Trim();
+        if (string.IsNullOrWhiteSpace(apiKey))
+            apiKey = _settings.ReadApiKey(SelectedProvider) ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            StatusText.Text = "Önce API anahtarını girmen gerekiyor.";
+            return;
+        }
+
+        _isTesting = true;
+        SetBusy(true);
+        StatusText.Text = $"{SelectedProvider} model kataloğu alınıyor…";
+
+        try
+        {
+            var models = await _modelCatalog.GetModelsAsync(SelectedProvider, endpoint, apiKey);
+            if (models.Count == 0)
+            {
+                StatusText.Text = "Sağlayıcı erişilebilir ancak listelenecek model döndürmedi. Model kimliğini elle yazabilirsin.";
+                return;
+            }
+
+            var previous = ModelCombo.Text;
+            ModelCombo.Items.Clear();
+            foreach (var model in models)
+                ModelCombo.Items.Add(model);
+
+            ModelCombo.Text = models.Contains(previous, StringComparer.OrdinalIgnoreCase)
+                ? previous
+                : models[0];
+
+            StatusText.Text = $"{models.Count} model bulundu. Listeden bir model seçebilir veya kimliğini elle yazabilirsin.";
+        }
+        catch (TaskCanceledException)
+        {
+            StatusText.Text = "Model listesi isteği zaman aşımına uğradı.";
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusText.Text = $"Model listesi alınamadı: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Model listesi hatası: {ex.Message}";
+        }
+        finally
+        {
+            _isTesting = false;
+            SetBusy(false);
+        }
+    }
+
+    private void SetBusy(bool busy)
+    {
+        ModelsButton.IsEnabled = !busy;
+        TestButton.IsEnabled = !busy;
+        SaveButton.IsEnabled = !busy;
+        ProviderCombo.IsEnabled = !busy;
+        EndpointInput.IsEnabled = !busy;
+        ModelCombo.IsEnabled = !busy;
+        ApiKeyInput.IsEnabled = !busy;
+    }
+
     private async void TestButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isTesting)
@@ -106,9 +185,7 @@ public partial class ProviderSettingsWindow : Window
         }
 
         _isTesting = true;
-        TestButton.IsEnabled = false;
-        SaveButton.IsEnabled = false;
-        ProviderCombo.IsEnabled = false;
+        SetBusy(true);
         StatusText.Text = $"{SelectedProvider} bağlantısı kontrol ediliyor…";
 
         try
@@ -138,9 +215,7 @@ public partial class ProviderSettingsWindow : Window
         finally
         {
             _isTesting = false;
-            TestButton.IsEnabled = true;
-            SaveButton.IsEnabled = true;
-            ProviderCombo.IsEnabled = true;
+            SetBusy(false);
         }
     }
 
