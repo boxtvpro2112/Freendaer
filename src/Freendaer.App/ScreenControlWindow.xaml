@@ -23,7 +23,7 @@
             <Border Background="#080B09" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="0,0,14,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Image x:Name="ScreenImage" Stretch="Uniform"/></ScrollViewer>
             </Border>
-                        <StackPanel Grid.Column="1">
+                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
                 <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15">
                     <StackPanel>
                         <TextBlock Text="AI GÖREV PLANI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
@@ -73,7 +73,7 @@
                     </StackPanel>
                 </Border>
                 <TextBlock Text="Her fare/klavye eyleminde ayrı onay gösterilir. Bu pencere açıkken otomatik işlem yapılmaz." TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="3,14,3,0"/>
-            </StackPanel>
+            </StackPanel></ScrollViewer>
         </Grid>
         <TextBlock x:Name="StatusText" Grid.Row="2" Text="Henüz ekran görüntüsü alınmadı." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="2,12,0,0"/>
     </Grid>
