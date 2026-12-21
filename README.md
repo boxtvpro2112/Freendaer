@@ -13,11 +13,11 @@
 
 **FREENDAER**, Türkiye'de geliştirilen bağımsız bir yazılım projesidir. Amacımız, yapay zekâyı yalnızca sorulara cevap veren bir sohbet aracı olmaktan çıkarıp bilgisayarda kullanıcısına yardımcı olabilen bir masaüstü asistanına dönüştürmek.
 
-Yerli yazılım geliştirme ekosistemine katkı sunmayı, erişilebilir ve kullanıcı kontrolünü esas alan bir teknoloji üretmeyi hedefliyoruz. FREENDAER'in kaynak kodu açık geliştirme süreciyle topluluğun katkısına sunulmaktadır.
+Yerli yazılım geliştirme ekosistemine katkı sunmayı, erişilebilir ve kullanıcı kontrolünü esas alan bir teknoloji üretmeyi hedefliyoruz. FREENDEAR'in kaynak kodu açık geliştirme süreciyle topluluğun katkısına sunulmaktadır.
 
 > **Türkiye'de geliştiriliyor. Kullanıcının kontrolünde. Sınırları birlikte genişletiyoruz.**
 
-FREENDAER'in uygulama altyapısı yerli olarak geliştirilmektedir. Yapay zekâ yanıtları için OpenAI, Anthropic Claude, Google Gemini ve OpenRouter gibi harici sağlayıcılar kullanılabilir; bu servisler FREENDAER'e ait değildir.
+FREENDEAR'in uygulama altyapısı yerli olarak geliştirilmektedir. Yapay zekâ yanıtları için OpenAI, Anthropic Claude, Google Gemini ve OpenRouter gibi harici sağlayıcılar kullanılabilir; bu servisler FREENDEAR'e ait değildir.
 
 ## Projenin amacı
 
@@ -41,8 +41,8 @@ Uzun vadeli hedefimiz; farklı yapay zekâ sağlayıcılarıyla çalışabilen, 
 | Ekran görüntüsünü seçili AI sağlayıcısına analiz ettirme | İlk sürüm kodlandı |
 | Onaylı fare tıklaması ve klavye metin girişi | İlk sürüm kodlandı |
 | Acil durdurma kontrolü | İlk sürüm kodlandı |
+| Ortak AI araç çağırma ve görev yürütme motoru | İlk sürüm kodlandı |
 | Sesli komutlar ve sesli yanıtlar | Planlanıyor |
-| Ortak AI araç kullanımı ve görev planlama motoru | Geliştirilecek |
 | Model keşfi, bağlantı testi ve akış yanıtları | Geliştirilecek |
 | Kapsamlı güvenlik ve Windows testleri | Geliştirilecek |
 
@@ -65,7 +65,7 @@ Kullanıcı kendi API erişimini ve modelini yapılandırır. API anahtarları k
 - **Windows API'leri**
 - **Git ve GitHub**
 
-FREENDAER, web sayfası veya Electron uygulaması değil; Windows için yerel masaüstü uygulaması olarak geliştirilmektedir.
+FREENDEAR, web sayfası veya Electron uygulaması değil; Windows için yerel masaüstü uygulaması olarak geliştirilmektedir.
 
 ## Güvenlik ve gizlilik
 
@@ -92,7 +92,7 @@ Kullanıcı kontrolü projenin temel ilkelerindendir.
 - [x] Onaylı fare ve klavye girişleri
 - [x] Acil durdurma altyapısı
 - [x] Şifreli sohbet geçmişi
-- [ ] Ortak AI araç çağırma ve görev yürütme motoru
+- [x] Ortak AI araç çağırma ve görev yürütme motoru
 - [ ] Model listesi ve bağlantı testi
 - [ ] Sesli etkileşim
 - [ ] Daha kapsamlı izin ve güvenlik sistemi
@@ -101,7 +101,7 @@ Kullanıcı kontrolü projenin temel ilkelerindendir.
 
 ## Katkıda bulunun
 
-FREENDAER'i birlikte geliştirmek istiyoruz. Yazılımcılar, tasarımcılar, test kullanıcıları ve yapay zekâ meraklıları katkıda bulunabilir.
+FREENDEAR'i birlikte geliştirmek istiyoruz. Yazılımcılar, tasarımcılar, test kullanıcıları ve yapay zekâ meraklıları katkıda bulunabilir.
 
 - Hata bildirmek için GitHub Issues bölümünü kullanın.
 - Yeni fikirlerinizi ve geliştirme önerilerinizi paylaşın.
@@ -114,7 +114,7 @@ Lisans henüz belirlenmemiştir. İlk kararlı genel sürüm öncesinde lisans b
 ---
 
 <p align="center">
-  <strong>FREENDAER</strong><br>
+  <strong>FREENDEAR</strong><br>
   Sınırsız Zekâ.<br>
   <sub>Türkiye'de geliştirilen bağımsız bir masaüstü yapay zekâ projesi.</sub>
 </p>
