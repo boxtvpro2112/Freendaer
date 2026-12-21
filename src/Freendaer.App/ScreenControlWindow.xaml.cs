@@ -14,6 +14,7 @@ public partial class ScreenControlWindow : Window
     private readonly ScreenCaptureService _capture = new();
     private readonly DesktopInputService _input = new();
     private readonly ChatCompletionService _chat = new();
+    private readonly ToolExecutionEngine _tools = new();
 
     public ScreenControlWindow()
     {
@@ -202,8 +203,6 @@ public partial class ScreenControlWindow : Window
         }
     }
 
-    private sealed record PlannedAction(string ActionType, string Target, string Reason, int X, int Y, string Text, string Shortcut);
-
     private async void PlanTask_Click(object sender, RoutedEventArgs e)
     {
         var request = TaskRequestInput.Text.Trim();
@@ -218,159 +217,119 @@ public partial class ScreenControlWindow : Window
         try
         {
             var screenshot = _capture.CapturePrimaryScreenPng();
-            StatusText.Text = "AI görev planını hazırlıyor...";
+            StatusText.Text = "AI ortak araç motoru için görev planını hazırlıyor...";
             var prompt = """
                 Sen FREENDEAR masaüstü asistanının güvenli görev planlayıcısısın.
-                Ekran görüntüsünü incele ve kullanıcının isteği için en fazla 5 küçük adımlı bir plan hazırla.
-                Yalnızca şu eylem türlerine izin ver:
-                - click: Görüntüde kesin olarak görülen hedefe sol tıklama. x ve y, ekran görüntüsünün
-                  sol üst köşesinden itibaren piksel koordinatları olmalı. Emin değilsen adım üretme.
-                - type_text: Yalnızca kullanıcının isteğinde açıkça verdiği, hassas olmayan metni odaktaki
-                  alana yazma. Metni uydurma; parola, doğrulama kodu veya gizli bilgi yazma.
-                - shortcut: Yalnızca CTRL+C, CTRL+V, CTRL+X, CTRL+Z, CTRL+Y, CTRL+A, CTRL+S,
-                  CTRL+F, ALT+TAB veya WIN+D kısayollarından biri.
-                Dosya silme, ödeme, satın alma, sipariş, mesaj/e-posta gönderme, paylaşım, hesap/güvenlik
-                ayarı değiştirme, parola/kimlik bilgisi girme veya geri alınması zor işlemler için adım üretme.
-                Böyle bir istek varsa steps dizisini boş bırak ve task_summary içinde nedenini açıkla.
-                Görünmeyen öğe, koordinat veya pencere uydurma. Hiçbir işlemi uygulama; yalnızca plan üret.
-                Yalnızca geçerli JSON döndür, Markdown kullanma:
+                Ekran görüntüsünü incele ve kullanıcının isteği için en fazla 5 küçük adımlı araç çağrısı hazırla.
+                Yalnızca aşağıdaki ortak araç kataloğundaki araçları kullan.
+                Görünmeyen öğe, koordinat veya pencere uydurma. Emin değilsen ilgili aracı çağırma.
+                Dosya silme, ödeme, satın alma, sipariş, mesaj/e-posta gönderme, paylaşım,
+                hesap/güvenlik ayarı değiştirme, parola/kimlik bilgisi girme veya geri alınması zor
+                işlemler için araç çağrısı üretme. Böyle bir istek varsa tool_calls dizisini boş bırak
+                ve task_summary içinde nedenini açıkla.
+                Hiçbir işlemi uygulama; yalnızca plan üret.
+
+                Yalnızca geçerli JSON döndür, Markdown veya açıklama kullanma:
                 {
                   "task_summary": "Planın kısa açıklaması",
-                  "steps": [
+                  "tool_calls": [
                     {
-                      "action_type": "click | type_text | shortcut",
-                      "target": "Hedef öğe",
-                      "reason": "Bu adımın amacı",
-                      "x": 0,
-                      "y": 0,
-                      "text": "",
-                      "shortcut": ""
+                      "tool": "desktop.click | desktop.type_text | desktop.shortcut | app.launch",
+                      "arguments": {
+                        "x": 0,
+                        "y": 0,
+                        "text": "",
+                        "shortcut": "",
+                        "app_id": "",
+                        "target": "Hedef öğe",
+                        "reason": "Bu adımın amacı"
+                      }
                     }
                   ]
                 }
-                click dışında kullanılmayan alanları boş bırak veya 0 yaz.
+                Her araç için yalnızca ilgili arguments alanlarını doldur.
                 """;
+            prompt += "\n\n" + _tools.GetToolCatalogPrompt();
             prompt += "\n\nKULLANICININ GÖREVİ:\n" + request;
 
             var response = await _chat.AnalyzeImageAsync(screenshot, prompt);
-            var (summary, steps) = ParseTaskPlan(response, request);
-            if (steps.Count == 0)
+            var plan = _tools.ParsePlan(response, request);
+            if (plan.Calls.Count == 0)
             {
-                MessageBox.Show(summary + "\n\nAI güvenli ve uygulanabilir bir adım oluşturmadı.",
+                MessageBox.Show(plan.Summary + "\n\nAI güvenli ve uygulanabilir bir araç çağrısı oluşturmadı.",
                     "FREENDEAR · Görev planı", MessageBoxButton.OK, MessageBoxImage.Information);
-                StatusText.Text = "Görev planlandı; uygulanabilir güvenli adım bulunamadı.";
+                StatusText.Text = "Görev planlandı; uygulanabilir güvenli araç çağrısı bulunamadı.";
                 return;
             }
 
             var overview = new StringBuilder();
-            overview.AppendLine(summary);
+            overview.AppendLine(plan.Summary);
             overview.AppendLine();
-            overview.AppendLine("Hazırlanan adımlar:");
-            for (var i = 0; i < steps.Count; i++)
-                overview.AppendLine($"{i + 1}. {DescribeAction(steps[i])}");
+            overview.AppendLine("Hazırlanan araç çağrıları:");
+            for (var i = 0; i < plan.Calls.Count; i++)
+                overview.AppendLine($"{i + 1}. {plan.Calls[i].ToolName} — {ToolExecutionEngine.Describe(plan.Calls[i])}");
 
-            if (MessageBox.Show(overview.ToString() + "\n\nAdımlar sırayla gösterilecek ve her biri için ayrıca onay istenecek. İlk adıma geçilsin mi?",
-                "FREENDEAR · Görev planını incele", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show(overview.ToString() +
+                "\n\nHer araç çağrısı için ayrıca onay istenecek. Görev yürütme başlatılsın mı?",
+                "FREENDEAR · Ortak araç planını incele", MessageBoxButton.YesNo,
+                MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 StatusText.Text = "Görev planı kullanıcı tarafından iptal edildi.";
                 return;
             }
 
-            var completed = 0;
-            foreach (var step in steps)
+            var results = await _tools.ExecuteAsync(plan.Calls, (call, stepNumber) =>
             {
                 if (DesktopInputService.IsEmergencyStopped)
-                    throw new OperationCanceledException("Acil durdurma etkin.");
+                    return Task.FromResult(false);
 
-                var confirmation = $"İşlem: {DescribeAction(step)}\n\nGerekçe: {step.Reason}\n\nBu adım uygulansın mı?";
-                if (MessageBox.Show(confirmation, "FREENDEAR · Adım onayı",
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-                {
-                    StatusText.Text = $"Kullanıcı işlemi durdurdu. Tamamlanan adım: {completed}/{steps.Count}.";
-                    return;
-                }
+                var confirmation =
+                    $"Araç: {call.ToolName}\n\nİşlem: {ToolExecutionEngine.Describe(call)}" +
+                    $"\n\nGerekçe: {call.Reason}\n\nBu adım uygulansın mı?";
+                var approved = MessageBox.Show(confirmation, $"FREENDEAR · Araç onayı ({stepNumber}/{plan.Calls.Count})",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+                return Task.FromResult(approved);
+            });
 
-                switch (step.ActionType)
-                {
-                    case "click": _input.Click(step.X, step.Y, true); break;
-                    case "type_text": _input.TypeText(step.Text, true); break;
-                    case "shortcut": _input.PressShortcut(step.Shortcut, true); break;
-                    default: throw new InvalidOperationException("Desteklenmeyen eylem türü engellendi.");
-                }
-                completed++;
-                StatusText.Text = $"Onaylanan adım uygulandı · {completed}/{steps.Count}";
+            var completed = results.Count(result => result.Status == "executed");
+            var rejected = results.Any(result => result.Status == "rejected");
+            var failed = results.FirstOrDefault(result => result.Status is "failed" or "stopped");
+
+            var report = new StringBuilder();
+            report.AppendLine($"Tamamlanan araç çağrısı: {completed}/{plan.Calls.Count}");
+            foreach (var result in results)
+                report.AppendLine($"{result.Step}. {result.ToolName}: {result.Status} — {result.Message}");
+
+            if (failed is not null)
+            {
+                StatusText.Text = failed.Status == "stopped"
+                    ? "Görev acil durdurma nedeniyle kesildi."
+                    : "Görev bir araç hatası nedeniyle durduruldu.";
+            }
+            else if (rejected)
+            {
+                StatusText.Text = $"Kullanıcı onayıyla durduruldu · {completed}/{plan.Calls.Count} adım tamamlandı.";
+            }
+            else
+            {
+                StatusText.Text = $"Ortak araç motoru tamamlandı · {completed}/{plan.Calls.Count} adım.";
             }
 
-            MessageBox.Show($"Onaylanan {completed} adım tamamlandı.", "FREENDEAR · Görev tamamlandı",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(report.ToString(), "FREENDEAR · Araç yürütme raporu",
+                MessageBoxButton.OK,
+                failed is null && !rejected ? MessageBoxImage.Information : MessageBoxImage.Warning);
             CaptureScreen();
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Görev planı tamamlanamadı veya durduruldu.";
-            MessageBox.Show(ex.Message, "FREENDEAR · Görev yürütme", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StatusText.Text = "Ortak araç yürütme motoru görevi tamamlayamadı.";
+            MessageBox.Show(ex.Message, "FREENDEAR · Araç yürütme", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
             if (sender is Button button) button.IsEnabled = true;
         }
     }
-
-    private static (string Summary, List<PlannedAction> Steps) ParseTaskPlan(string response, string userRequest)
-    {
-        var start = response.IndexOf('{');
-        var end = response.LastIndexOf('}');
-        if (start < 0 || end <= start)
-            throw new InvalidOperationException("AI geçerli bir JSON görev planı döndürmedi.");
-
-        using var document = JsonDocument.Parse(response[start..(end + 1)]);
-        var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object)
-            throw new InvalidOperationException("Görev planının biçimi geçersiz.");
-
-        var summary = ReadString(root, "task_summary", "Görev özeti sunulmadı.");
-        var steps = new List<PlannedAction>();
-        if (!root.TryGetProperty("steps", out var array) || array.ValueKind != JsonValueKind.Array)
-            return (summary, steps);
-
-        foreach (var item in array.EnumerateArray().Take(5))
-        {
-            if (item.ValueKind != JsonValueKind.Object) continue;
-            var type = ReadString(item, "action_type", "").Trim().ToLowerInvariant();
-            var target = ReadString(item, "target", "Hedef belirtilmedi");
-            var reason = ReadString(item, "reason", "Gerekçe belirtilmedi");
-            var x = item.TryGetProperty("x", out var xv) && xv.TryGetInt32(out var px) ? px : -1;
-            var y = item.TryGetProperty("y", out var yv) && yv.TryGetInt32(out var py) ? py : -1;
-            var text = ReadString(item, "text", "");
-            var shortcut = ReadString(item, "shortcut", "").Trim().ToUpperInvariant();
-
-            // AI çıktısı güvenilir kabul edilmez: tüm eylemler uygulama tarafında doğrulanır.
-            target = target.Length > 160 ? target[..160] : target;
-            reason = reason.Length > 240 ? reason[..240] : reason;
-
-            var valid = type switch
-            {
-                "click" => DesktopInputService.IsPointOnPrimaryScreen(x, y),
-                // AI yalnızca kullanıcının isteğinde birebir bulunan metni yazabilir.
-                "type_text" => !string.IsNullOrWhiteSpace(text) &&
-                    text.Length <= 2000 &&
-                    userRequest.Contains(text, StringComparison.Ordinal),
-                "shortcut" => new[] { "CTRL+C", "CTRL+V", "CTRL+X", "CTRL+Z", "CTRL+Y", "CTRL+A",
-                    "CTRL+S", "CTRL+F", "ALT+TAB", "WIN+D" }.Contains(shortcut),
-                _ => false
-            };
-            if (valid) steps.Add(new PlannedAction(type, target, reason, x, y, text, shortcut));
-        }
-        return (summary, steps);
-    }
-
-    private static string DescribeAction(PlannedAction step) => step.ActionType switch
-    {
-        "click" => $"Ekrana ({step.X}, {step.Y}) koordinatında tıkla · {step.Target}",
-        "type_text" => $"Odaktaki alana şu metni yaz: \"{step.Text}\"",
-        "shortcut" => $"Klavye kısayolunu gönder: {step.Shortcut}",
-        _ => "Bilinmeyen işlem"
-    };
 
     private void ClickAt_Click(object sender, RoutedEventArgs e)
     {
