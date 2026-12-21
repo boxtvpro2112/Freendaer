@@ -23,7 +23,17 @@
             <Border Background="#080B09" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="0,0,14,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Image x:Name="ScreenImage" Stretch="Uniform"/></ScrollViewer>
             </Border>
-            <StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1">
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15">
+                    <StackPanel>
+                        <TextBlock Text="AI GÖREV PLANI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Masaüstünde yapmak istediğin işi yaz. AI önce adımları hazırlasın." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                        <TextBox x:Name="TaskRequestInput" Height="76" AcceptsReturn="True" TextWrapping="Wrap" Padding="8" VerticalContentAlignment="Top" />
+                        <Button Content="Görev planı oluştur..." Click="PlanTask_Click" Margin="0,10,0,0" Style="{StaticResource PrimaryButtonStyle}"/>
+                        <TextBlock Text="Hiçbir adım otomatik uygulanmaz. Her adım için ayrı onay gerekir." TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,9,0,0"/>
+                    </StackPanel>
+                </Border>
+
                 <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="15">
                     <StackPanel>
                         <TextBlock Text="FARE TIKLAMASI" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentBrush}"/>
