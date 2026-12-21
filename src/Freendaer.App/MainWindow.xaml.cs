@@ -13,15 +13,23 @@ public partial class MainWindow : Window
     private readonly ProviderSettingsService _providerSettings = new();
     private readonly ChatCompletionService _chatService = new();
     private readonly ChatHistoryService _chatHistory = new();
+    private readonly WindowsSpeechService _speech = new();
     private readonly List<ChatTurn> _conversation = [];
     private string _currentSessionId = Guid.NewGuid().ToString("N");
     private bool _isSending;
+    private bool _voiceOutputEnabled;
+    private CancellationTokenSource? _voiceListenCts;
 
     public MainWindow()
     {
         InitializeComponent();
         RefreshProviderStatus();
-        Closing += (_, _) => SaveCurrentConversation();
+        Closing += (_, _) =>
+        {
+            _voiceListenCts?.Cancel();
+            _speech.Dispose();
+            SaveCurrentConversation();
+        };
     }
 
     private void SetPage(string title, string subtitle)
@@ -138,6 +146,54 @@ public partial class MainWindow : Window
 
     private void SendButton_Click(object sender, RoutedEventArgs e) => _ = SendMessageAsync();
 
+    private async void VoiceInputButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_voiceListenCts is not null)
+            return;
+
+        _voiceListenCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        VoiceInputButton.IsEnabled = false;
+        VoiceInputButton.Content = "…";
+        FooterStatus.Text = "Mikrofon dinleniyor. Konuşmanı tamamla…";
+
+        try
+        {
+            var recognized = await _speech.RecognizeOnceAsync(_voiceListenCts.Token);
+            PromptInput.Text = string.IsNullOrWhiteSpace(PromptInput.Text)
+                ? recognized
+                : PromptInput.Text.TrimEnd() + " " + recognized;
+            PromptInput.CaretIndex = PromptInput.Text.Length;
+            PromptInput.Focus();
+            FooterStatus.Text = "Konuşma metne dönüştürüldü. Göndermeden önce metni kontrol edebilirsin.";
+        }
+        catch (OperationCanceledException)
+        {
+            FooterStatus.Text = "Ses dinleme iptal edildi veya zaman aşımına uğradı.";
+        }
+        catch (Exception ex)
+        {
+            FooterStatus.Text = "Ses tanıma kullanılamadı: " + ex.Message;
+        }
+        finally
+        {
+            _voiceListenCts.Dispose();
+            _voiceListenCts = null;
+            VoiceInputButton.IsEnabled = true;
+            VoiceInputButton.Content = "🎙";
+        }
+    }
+
+    private void VoiceOutputButton_Click(object sender, RoutedEventArgs e)
+    {
+        _voiceOutputEnabled = !_voiceOutputEnabled;
+        VoiceOutputButton.Content = _voiceOutputEnabled ? "Sesli yanıt: Açık" : "Sesli yanıt: Kapalı";
+        FooterStatus.Text = _voiceOutputEnabled
+            ? "Sesli yanıt açıldı. Yeni AI yanıtları Windows'un yüklü sesleriyle okunacak."
+            : "Sesli yanıt kapatıldı.";
+        if (!_voiceOutputEnabled)
+            _speech.StopSpeaking();
+    }
+
     private async Task SendMessageAsync()
     {
         if (_isSending) return;
@@ -174,7 +230,13 @@ public partial class MainWindow : Window
             _conversation.Add(new ChatTurn("assistant", answer));
             SaveCurrentConversation();
             AppendMessage(provider, answer, false);
-            FooterStatus.Text = $"{provider} yanıt verdi.";
+            if (_voiceOutputEnabled)
+            {
+                try { await _speech.SpeakAsync(answer); }
+                catch (Exception speechError) { FooterStatus.Text = "Yanıt hazır; sesli okuma başarısız: " + speechError.Message; }
+            }
+            if (string.IsNullOrWhiteSpace(FooterStatus.Text) || !FooterStatus.Text.StartsWith("Yanıt hazır;", StringComparison.Ordinal))
+                FooterStatus.Text = $"{provider} yanıt verdi.";
             SetPage("Sohbet", $"{provider} · {config.Model}");
         }
         catch (TaskCanceledException)

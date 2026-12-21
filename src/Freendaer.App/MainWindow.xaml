@@ -151,14 +151,24 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="PromptInput" Background="Transparent" Foreground="{StaticResource TextBrush}"
                                      BorderThickness="0" FontSize="13" MinHeight="28" MaxHeight="100"
                                      TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Center"
                                      CaretBrush="{StaticResource AccentBrush}" KeyDown="PromptInput_KeyDown"
                                      ToolTip="Mesajını yaz..."/>
-                            <Button x:Name="SendButton" Grid.Column="1" Content="↑" Width="38" Height="38" FontSize="19"
-                                    Style="{StaticResource PrimaryButtonStyle}" Padding="0"
+                            <Button x:Name="VoiceInputButton" Grid.Column="1" Content="🎙" Width="42" Height="38"
+                                    FontSize="16" Margin="8,0,0,0" Background="#29332A"
+                                    Foreground="{StaticResource TextBrush}" BorderThickness="0"
+                                    ToolTip="Konuşmayı metne dönüştür" Click="VoiceInputButton_Click"/>
+                            <Button x:Name="VoiceOutputButton" Grid.Column="2" Content="Sesli yanıt: Kapalı"
+                                    Height="38" Padding="10,0" Margin="8,0,0,0" FontSize="10"
+                                    Background="#29332A" Foreground="{StaticResource TextBrush}"
+                                    BorderThickness="0" Click="VoiceOutputButton_Click"/>
+                            <Button x:Name="SendButton" Grid.Column="3" Content="↑" Width="38" Height="38" FontSize="19"
+                                    Style="{StaticResource PrimaryButtonStyle}" Padding="0" Margin="8,0,0,0"
                                     Click="SendButton_Click"/>
                         </Grid>
                     </Border>
